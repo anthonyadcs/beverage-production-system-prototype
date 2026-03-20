@@ -20,7 +20,7 @@ public class Product {
     @Column(nullable = false, updatable = false, unique = true)
     private Long id;
 
-    @Column(length = 100, unique = true, nullable = false)
+    @Column(length = 100, unique = true, nullable = false, updatable = false)
     @Setter(AccessLevel.NONE)
     private String code;
 
