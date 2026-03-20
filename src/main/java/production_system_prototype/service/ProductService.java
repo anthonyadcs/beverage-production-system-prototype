@@ -47,10 +47,6 @@ public class ProductService {
                         )
                 );
 
-        if(dto.isEmpty()){
-            throw new RuntimeException("Nenhum dado fornecido para atualização.");
-        }
-
         product.update(dto);
     }
 

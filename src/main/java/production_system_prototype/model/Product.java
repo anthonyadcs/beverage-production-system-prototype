@@ -53,46 +53,18 @@ public class Product {
     private Set<ProductionOrder> productionOrders = new HashSet<>();
 
     public Product(String code, CreateProductDTO dto){
-        setAttributes(dto, code);
+        validateCreate(dto);
+
+        setAttributes(dto);
         this.code = code;
     }
 
-    public void setAttributes(CreateProductDTO dto, String code){
-        validate(dto);
-
-        this.name = dto.name();
-        this.description = dto.description();
-        this.unit = dto.unit();
-    }
-
-    public void validate(CreateProductDTO dto){
-        if(dto.name().isEmpty() || dto.name().isBlank()){
-            throw new RuntimeException("O nome do produto é necessário para sua criação.");
-        }
-
-        if(this.description != null && dto.description() == null){
-            throw new RuntimeException("Não é possível remover uma descrição já definida.");
-        }
-
-        if(dto.unit() == null){
-            throw new RuntimeException("O nome do produto é necessário para sua criação.");
-        }
-    }
-
     public void update(UpdateProductDTO dto){
-        if(dto.isEmpty()) return;
-
-        if(dto.name() != null){
-            this.name = dto.name();
+        if(dto.isEmpty()){
+            throw new RuntimeException("Nenhum campo foi fornecido para atualização.");
         }
 
-        if(dto.description() != null){
-            this.description = dto.description();
-        }
-
-        if(dto.unit() != null){
-            this.unit = dto.unit();
-        }
+        setAttributes(dto);
     }
 
     public void delete(){
@@ -108,5 +80,29 @@ public class Product {
 
         this.setLifecycleStatus(LifecycleStatus.DELETED);
         this.setDeletedAt(Instant.now());
+    }
+
+    private void validateCreate(CreateProductDTO dto){
+        if(dto.name().isEmpty() || dto.name().isBlank()){
+            throw new RuntimeException("O nome do produto é necessário para sua criação.");
+        }
+
+        if(dto.unit() == null){
+            throw new RuntimeException("O nome do produto é necessário para sua criação.");
+        }
+    }
+
+    private void setAttributes(Object dto){
+        if(dto instanceof CreateProductDTO(String nameDTO, String descriptionDTO, MeasurementUnit unitDTO)){
+            this.name = nameDTO;
+            this.description = descriptionDTO;
+            this.unit = unitDTO;
+        } else if(dto instanceof UpdateProductDTO(String nameDTO, String descriptionDTO, MeasurementUnit unitDTO)){
+            if(nameDTO != null) this.name = nameDTO;
+            if(descriptionDTO != null) this.description = descriptionDTO;
+            if(unitDTO != null) this.unit = unitDTO;
+        } else {
+            throw new RuntimeException("Os dados de entrada fornecidos são inválidos para esta operação.");
+        }
     }
 }
