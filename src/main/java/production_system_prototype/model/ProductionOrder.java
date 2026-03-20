@@ -43,12 +43,10 @@ public class ProductionOrder {
 
     //RELAÇÃO INICIAL, COM APENAS UMA MÁQUINA POR PRODUÇÃO. FUTURA IMPLEMENTAÇÃO DE 'PRODUCTIONSTEP' EM VISTA.
     @ManyToOne
-    @JoinColumn(name = "machine_id")
-    @Column(nullable = false)
+    @JoinColumn(name = "machine_id", nullable = false)
     private Machine machine;
 
     @ManyToOne
-    @JoinColumn(name = "product_id")
-    @Column(nullable = false)
+    @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 }
