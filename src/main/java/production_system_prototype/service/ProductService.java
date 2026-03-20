@@ -53,4 +53,32 @@ public class ProductService {
                 savedProduct.getUnit()
         );
     }
+
+    public ProductResponse getProductById(Long id){
+        Product product = productRepository.findById(id).orElseThrow(
+                () -> new RuntimeException(String.format("Produto de id %d não encontrado.", id))
+        );
+
+        return new ProductResponse(
+                product.getId(),
+                product.getCode(),
+                product.getName(),
+                product.getDescription(),
+                product.getUnit()
+        );
+    }
+
+    public ProductResponse getProductByCode(String code){
+        Product product = productRepository.findByCode(code).orElseThrow(
+                () -> new RuntimeException(String.format("Produto de código %s não encontrado.", code))
+        );
+
+        return new ProductResponse(
+                product.getId(),
+                product.getCode(),
+                product.getName(),
+                product.getDescription(),
+                product.getUnit()
+        );
+    }
 }
