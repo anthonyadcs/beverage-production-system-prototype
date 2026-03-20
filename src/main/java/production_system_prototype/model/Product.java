@@ -2,7 +2,10 @@ package production_system_prototype.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
+import production_system_prototype.dto.UpdateProductDTO;
+import production_system_prototype.model.enums.LifecycleStatus;
 import production_system_prototype.model.enums.MeasurementUnit;
 
 import java.time.Instant;
@@ -39,11 +42,32 @@ public class Product {
     @CreationTimestamp
     private Instant createdAt;
 
+    private LifecycleStatus lifecycleStatus = LifecycleStatus.ACTIVE;
+
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant deletedAt;
+
     @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
     @Setter(AccessLevel.NONE)
     private Set<ProductionOrder> productionOrders = new HashSet<>();
 
     public Product(String code){
         this.code = code;
+    }
+
+    public void update(UpdateProductDTO dto){
+        if(dto.isEmpty()) return;
+
+        if(dto.name() != null){
+            this.name = dto.name();
+        }
+
+        if(dto.description() != null){
+            this.description = dto.description();
+        }
+
+        if(dto.unit() != null){
+            this.unit = dto.unit();
+        }
     }
 }
