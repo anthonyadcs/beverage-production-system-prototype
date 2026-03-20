@@ -2,8 +2,8 @@ package production_system_prototype.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
+import production_system_prototype.dto.CreateProductDTO;
 import production_system_prototype.dto.UpdateProductDTO;
 import production_system_prototype.model.enums.LifecycleStatus;
 import production_system_prototype.model.enums.MeasurementUnit;
@@ -21,6 +21,7 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(nullable = false, updatable = false, unique = true)
+    @Setter(AccessLevel.NONE)
     private Long id;
 
     @Column(length = 100, unique = true, nullable = false, updatable = false)
@@ -51,8 +52,31 @@ public class Product {
     @Setter(AccessLevel.NONE)
     private Set<ProductionOrder> productionOrders = new HashSet<>();
 
-    public Product(String code){
+    public Product(String code, CreateProductDTO dto){
+        setAttributes(dto, code);
         this.code = code;
+    }
+
+    public void setAttributes(CreateProductDTO dto, String code){
+        validate(dto);
+
+        this.name = dto.name();
+        this.description = dto.description();
+        this.unit = dto.unit();
+    }
+
+    public void validate(CreateProductDTO dto){
+        if(dto.name().isEmpty() || dto.name().isBlank()){
+            throw new RuntimeException("O nome do produto é necessário para sua criação.");
+        }
+
+        if(this.description != null && dto.description() == null){
+            throw new RuntimeException("Não é possível remover uma descrição já definida.");
+        }
+
+        if(dto.unit() == null){
+            throw new RuntimeException("O nome do produto é necessário para sua criação.");
+        }
     }
 
     public void update(UpdateProductDTO dto){

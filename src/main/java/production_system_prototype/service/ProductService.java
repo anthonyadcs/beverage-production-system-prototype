@@ -12,8 +12,6 @@ import production_system_prototype.model.enums.LifecycleStatus;
 import production_system_prototype.repository.ProductRepository;
 import production_system_prototype.repository.ProductionOrderRepository;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,33 +24,16 @@ public class ProductService {
 
     @Transactional
     public ProductResponse create(CreateProductDTO dto) {
-        String productCode = null;
+        String code;
+        do{
+            code = CodeGenerator.generateRandomCode("PDT");
+        } while(productRepository.existsByCode(code));
 
-        int codeGeneratorAttempts = 0;
-        while (codeGeneratorAttempts < 5) {
-            String code = "PDT" + "-" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-" + CodeGenerator.generateRandomCode();
+        Product product = new Product(code, dto);
 
-            if (productRepository.findByCode(code).isEmpty()) {
-                productCode = code;
-                break;
-            }
+        productRepository.save(product);
 
-            codeGeneratorAttempts++;
-        }
-
-        if (productCode == null) {
-            throw new RuntimeException("Não foi possível gerar um código único para o produto. Tente novamente");
-        }
-
-        Product product = new Product(productCode);
-
-        product.setName(dto.name());
-        product.setUnit(dto.unit());
-        product.setDescription(dto.description());
-
-        Product savedProduct = productRepository.save(product);
-
-        return ProductResponse.fromEntity(savedProduct);
+        return ProductResponse.fromEntity(product);
     }
 
     @Transactional

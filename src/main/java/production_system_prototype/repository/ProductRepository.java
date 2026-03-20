@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface ProductRepository extends JpaRepository<Product, Long> {
     Optional<Product> findByCode(String code);
     Optional<Product> findByCodeAndLifecycleStatus(String code, LifecycleStatus lifecycleStatus);
+    boolean existsByCode(String code);
 }
