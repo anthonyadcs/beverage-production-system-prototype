@@ -2,6 +2,7 @@ package production_system_prototype.service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import production_system_prototype.dto.CreateProductDTO;
@@ -16,11 +17,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class ProductService {
 
-    private final ProductRepository productRepository;
-    private final ProductionOrderRepository productionOrderRepository;
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private ProductionOrderRepository productionOrderRepository;
 
     @Transactional
     public ProductResponse create(CreateProductDTO dto) {
