@@ -10,8 +10,8 @@ import production_system_prototype.dto.UpdateProductDTO;
 import production_system_prototype.model.Product;
 import production_system_prototype.model.enums.LifecycleStatus;
 import production_system_prototype.repository.ProductRepository;
+import production_system_prototype.repository.ProductionOrderRepository;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -22,6 +22,7 @@ import java.util.List;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductionOrderRepository productionOrderRepository;
 
     @Transactional
     public ProductResponse create(CreateProductDTO dto) {
@@ -70,6 +71,21 @@ public class ProductService {
         }
 
         product.update(dto);
+    }
+
+    @Transactional
+    public void delete(String code){
+        Product product = productRepository.findByCodeAndLifecycleStatus(code, LifecycleStatus.ACTIVE).orElseThrow(
+                () -> new RuntimeException(String.format("Produto de código \"%s\" não encontrado ou com ciclo de vida inativo ou finalizado.", code))
+        );
+
+        if(productionOrderRepository.existsByProduct(product)){
+            throw new RuntimeException(
+                    "Produto de código \"%s\" possui ordens de produção associados à ele e não pode ser removido para preservar histórico do sistema."
+            );
+        }
+
+        product.delete();
     }
 
     public ProductResponse getProductById(Long id) {

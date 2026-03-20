@@ -70,4 +70,19 @@ public class Product {
             this.unit = dto.unit();
         }
     }
+
+    public void delete(){
+        if(!this.productionOrders.isEmpty()){
+            throw new RuntimeException(
+                    String.format(
+                            "Produto de código \"%s\" possui ordens de produção associados e não pode ser removido para preservar histórico do " +
+                                    "sistema.",
+                            code
+                    )
+            );
+        }
+
+        this.setLifecycleStatus(LifecycleStatus.DELETED);
+        this.setDeletedAt(Instant.now());
+    }
 }
