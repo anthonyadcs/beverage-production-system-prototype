@@ -1,11 +1,8 @@
 package production_system_prototype.model;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.hibernate.mapping.List;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 import production_system_prototype.model.enums.MeasurementUnit;
 
 import java.time.Instant;
@@ -14,7 +11,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "tb_products")
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 @Setter
 public class Product {
@@ -24,6 +21,7 @@ public class Product {
     private Long id;
 
     @Column(length = 100, unique = true, nullable = false)
+    @Setter(AccessLevel.NONE)
     private String code;
 
     @Column(length = 100, nullable = false)
@@ -37,8 +35,15 @@ public class Product {
     private MeasurementUnit unit;
 
     @Column(nullable = false, updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    @Setter(AccessLevel.NONE)
+    @CreationTimestamp
     private Instant createdAt;
 
     @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
+    @Setter(AccessLevel.NONE)
     private Set<ProductionOrder> productionOrders = new HashSet<>();
+
+    public Product(String code){
+        this.code = code;
+    }
 }
