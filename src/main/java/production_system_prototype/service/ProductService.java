@@ -6,9 +6,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import production_system_prototype.dto.CreateProductDTO;
 import production_system_prototype.dto.ProductResponse;
+import production_system_prototype.dto.UpdateProductDTO;
 import production_system_prototype.model.Product;
+import production_system_prototype.model.enums.LifecycleStatus;
 import production_system_prototype.repository.ProductRepository;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -51,9 +54,27 @@ public class ProductService {
         return ProductResponse.fromEntity(savedProduct);
     }
 
+    @Transactional
+    public void update(String code, UpdateProductDTO dto){
+        Product product = productRepository.findByCodeAndLifecycleStatus(code, LifecycleStatus.ACTIVE).orElseThrow(
+                        () -> new RuntimeException(String.format(
+                                "Produto de código \"%s\" não encontrado ou com ciclo de vida inativo ou finalizado e sem possibilidade de ser " +
+                                        "atualizado.",
+                                code
+                            )
+                        )
+                );
+
+        if(dto.isEmpty()){
+            throw new RuntimeException("Nenhum dado fornecido para atualização.");
+        }
+
+        product.update(dto);
+    }
+
     public ProductResponse getProductById(Long id) {
         Product product = productRepository.findById(id).orElseThrow(
-                () -> new RuntimeException(String.format("Produto de id %d não encontrado.", id))
+                () -> new RuntimeException(String.format("Produto de id \"%d\" não encontrado.", id))
         );
 
         return ProductResponse.fromEntity(product);
@@ -61,7 +82,7 @@ public class ProductService {
 
     public ProductResponse getProductByCode(String code) {
         Product product = productRepository.findByCode(code).orElseThrow(
-                () -> new RuntimeException(String.format("Produto de código %s não encontrado.", code))
+                () -> new RuntimeException(String.format("Produto de código \"%s\" não encontrado.", code))
         );
 
         return ProductResponse.fromEntity(product);
