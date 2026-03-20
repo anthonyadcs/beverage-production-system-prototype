@@ -2,6 +2,7 @@ package production_system_prototype.service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import production_system_prototype.dto.CreateProductDTO;
 import production_system_prototype.dto.ProductResponse;
@@ -10,6 +11,8 @@ import production_system_prototype.repository.ProductRepository;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -45,40 +48,37 @@ public class ProductService {
 
         Product savedProduct = productRepository.save(product);
 
-        return new ProductResponse(
-                savedProduct.getId(),
-                savedProduct.getCode(),
-                savedProduct.getName(),
-                savedProduct.getDescription(),
-                savedProduct.getUnit()
-        );
+        return ProductResponse.fromEntity(savedProduct);
     }
 
-    public ProductResponse getProductById(Long id){
+    public ProductResponse getProductById(Long id) {
         Product product = productRepository.findById(id).orElseThrow(
                 () -> new RuntimeException(String.format("Produto de id %d não encontrado.", id))
         );
 
-        return new ProductResponse(
-                product.getId(),
-                product.getCode(),
-                product.getName(),
-                product.getDescription(),
-                product.getUnit()
-        );
+        return ProductResponse.fromEntity(product);
     }
 
-    public ProductResponse getProductByCode(String code){
+    public ProductResponse getProductByCode(String code) {
         Product product = productRepository.findByCode(code).orElseThrow(
                 () -> new RuntimeException(String.format("Produto de código %s não encontrado.", code))
         );
 
-        return new ProductResponse(
-                product.getId(),
-                product.getCode(),
-                product.getName(),
-                product.getDescription(),
-                product.getUnit()
+        return ProductResponse.fromEntity(product);
+    }
+
+    public List<ProductResponse> getAllProducts() {
+        List<ProductResponse> productResponses =new ArrayList<>();
+
+        List<Product> foundProducts = productRepository.findAll(
+                Sort.by("name").ascending()
+                        .and(Sort.by("code").ascending())
         );
+
+        for(Product product : foundProducts){
+            productResponses.add(ProductResponse.fromEntity(product));
+        }
+
+        return productResponses;
     }
 }
