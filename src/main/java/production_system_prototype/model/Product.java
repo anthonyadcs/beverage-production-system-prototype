@@ -43,6 +43,8 @@ public class Product {
     @CreationTimestamp
     private Instant createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private LifecycleStatus lifecycleStatus = LifecycleStatus.ACTIVE;
 
     @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
