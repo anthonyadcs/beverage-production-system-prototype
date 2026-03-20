@@ -1,0 +1,56 @@
+package production_system_prototype.service;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import production_system_prototype.dto.CreateProductDTO;
+import production_system_prototype.dto.ProductResponse;
+import production_system_prototype.model.Product;
+import production_system_prototype.repository.ProductRepository;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+@Service
+@RequiredArgsConstructor
+public class ProductService {
+
+    private final ProductRepository productRepository;
+
+    @Transactional
+    public ProductResponse create(CreateProductDTO dto) {
+        String productCode = null;
+
+        int codeGeneratorAttempts = 0;
+        while (codeGeneratorAttempts < 5) {
+            String code = "PDT" + "-" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-" + CodeGenerator.generateRandomCode();
+
+            if (productRepository.findByCode(code).isEmpty()) {
+                productCode = code;
+                break;
+            }
+
+            codeGeneratorAttempts++;
+        }
+
+        if (productCode == null) {
+            throw new RuntimeException("Não foi possível gerar um código único para o produto. Tente novamente");
+        }
+
+        Product product = new Product(productCode);
+
+        product.setName(dto.name());
+        product.setUnit(dto.unit());
+        product.setDescription(dto.description());
+
+        Product savedProduct = productRepository.save(product);
+
+        return new ProductResponse(
+                savedProduct.getId(),
+                savedProduct.getCode(),
+                savedProduct.getName(),
+                savedProduct.getDescription(),
+                savedProduct.getUnit()
+        );
+    }
+}
