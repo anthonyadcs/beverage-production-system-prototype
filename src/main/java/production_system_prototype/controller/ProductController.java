@@ -1,12 +1,10 @@
 package production_system_prototype.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import production_system_prototype.dto.CreateProductDTO;
 import production_system_prototype.dto.ProductResponse;
 import production_system_prototype.service.ProductService;
@@ -19,7 +17,7 @@ public class ProductController {
     private ProductService productService;
 
     @PostMapping
-    public ResponseEntity<ProductResponse> productResponse(@RequestBody CreateProductDTO createProductDTO){
+    public ResponseEntity<ProductResponse> productResponse(@RequestBody @Valid CreateProductDTO createProductDTO){
         return ResponseEntity.status(HttpStatus.CREATED).body(productService.create(createProductDTO));
     }
 }
