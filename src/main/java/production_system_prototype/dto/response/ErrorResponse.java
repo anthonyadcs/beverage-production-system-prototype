@@ -1,4 +1,4 @@
-package production_system_prototype.dto;
+package production_system_prototype.dto.response;
 
 import java.time.Instant;
 import java.util.List;

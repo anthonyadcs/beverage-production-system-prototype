@@ -1,4 +1,4 @@
-package production_system_prototype.dto;
+package production_system_prototype.dto.request;
 
 import production_system_prototype.model.enums.MeasurementUnit;
 

@@ -1,11 +1,9 @@
-package production_system_prototype.dto;
+package production_system_prototype.dto.response;
 
 import production_system_prototype.model.Product;
-import production_system_prototype.model.enums.LifecycleStatus;
 import production_system_prototype.model.enums.MeasurementUnit;
 
 import java.time.Instant;
-import java.util.Set;
 
 public record ProductResponse(
         Long id,
