@@ -5,8 +5,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import production_system_prototype.dto.CreateProductDTO;
-import production_system_prototype.dto.ProductResponse;
+import production_system_prototype.dto.request.CreateProductDTO;
+import production_system_prototype.dto.response.ProductResponse;
 import production_system_prototype.model.enums.LifecycleStatus;
 import production_system_prototype.service.ProductService;
 
@@ -31,6 +31,11 @@ public class ProductController {
         }
 
         return ResponseEntity.ok(productService.getProductsByStatus(status));
+    }
+
+    @GetMapping("/{code}")
+    public ResponseEntity<ProductResponse> getProductByCode(@PathVariable String code){
+        return ResponseEntity.ok(productService.getProductByCode(code));
     }
 
 }

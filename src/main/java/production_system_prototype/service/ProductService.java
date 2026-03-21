@@ -1,13 +1,12 @@
 package production_system_prototype.service;
 
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import production_system_prototype.dto.CreateProductDTO;
-import production_system_prototype.dto.ProductResponse;
-import production_system_prototype.dto.UpdateProductDTO;
+import production_system_prototype.dto.request.CreateProductDTO;
+import production_system_prototype.dto.response.ProductResponse;
+import production_system_prototype.dto.request.UpdateProductDTO;
+import production_system_prototype.exception.ProductNotFoundException;
 import production_system_prototype.model.Product;
 import production_system_prototype.model.enums.LifecycleStatus;
 import production_system_prototype.repository.ProductRepository;
@@ -78,7 +77,7 @@ public class ProductService {
 
     public ProductResponse getProductByCode(String code) {
         Product product = productRepository.findByCode(code).orElseThrow(
-                () -> new RuntimeException(String.format("Produto de código \"%s\" não encontrado.", code))
+                () -> new ProductNotFoundException("Produto", "código", code)
         );
 
         return ProductResponse.fromEntity(product);
