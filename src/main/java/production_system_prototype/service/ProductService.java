@@ -84,13 +84,10 @@ public class ProductService {
         return ProductResponse.fromEntity(product);
     }
 
-    public List<ProductResponse> getAllProducts() {
+    public List<ProductResponse> getProductsByStatus(List<LifecycleStatus> productsStatus) {
         List<ProductResponse> productResponses =new ArrayList<>();
 
-        List<Product> foundProducts = productRepository.findAll(
-                Sort.by("name").ascending()
-                        .and(Sort.by("code").ascending())
-        );
+        List<Product> foundProducts = productRepository.findAllByLifecycleStatusIn(productsStatus);
 
         for(Product product : foundProducts){
             productResponses.add(ProductResponse.fromEntity(product));
