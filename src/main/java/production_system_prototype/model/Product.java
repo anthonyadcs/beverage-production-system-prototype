@@ -3,8 +3,10 @@ package production_system_prototype.model;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
-import production_system_prototype.dto.CreateProductDTO;
-import production_system_prototype.dto.UpdateProductDTO;
+import production_system_prototype.dto.request.CreateProductDTO;
+import production_system_prototype.dto.request.UpdateProductDTO;
+import production_system_prototype.exception.InvalidArgumentException;
+import production_system_prototype.exception.InvalidResourceStateException;
 import production_system_prototype.model.enums.LifecycleStatus;
 import production_system_prototype.model.enums.MeasurementUnit;
 
@@ -63,7 +65,7 @@ public class Product {
 
     public void update(UpdateProductDTO dto){
         if(dto.isEmpty()){
-            throw new RuntimeException("Nenhum campo foi fornecido para atualização.");
+            throw new InvalidArgumentException("Nenhum campo foi fornecido para atualização.");
         }
 
         setAttributes(dto);
@@ -71,16 +73,15 @@ public class Product {
 
     public void delete(){
         if(!this.productionOrders.isEmpty()){
-            throw new RuntimeException(
+            throw new InvalidResourceStateException(
                     String.format(
-                            "Produto de código \"%s\" possui ordens de produção associados e não pode ser removido para preservar histórico do " +
-                                    "sistema.",
+                            "Produto com código \"%s\" não pode ser descontinuado pois possui ordens de produção associadas.",
                             code
                     )
             );
         }
 
-        this.setLifecycleStatus(LifecycleStatus.DELETED);
+        this.setLifecycleStatus(LifecycleStatus.DISCONTINUED);
         this.setDeletedAt(Instant.now());
     }
 

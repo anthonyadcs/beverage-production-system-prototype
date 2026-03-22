@@ -3,7 +3,7 @@ package production_system_prototype.model.enums;
 public enum LifecycleStatus {
     ACTIVE,
     INACTIVE,
-    DELETED;
+    DISCONTINUED;
 
     public boolean isActive(){
         return this == ACTIVE;
