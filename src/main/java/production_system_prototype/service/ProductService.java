@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import production_system_prototype.dto.request.CreateProductDTO;
 import production_system_prototype.dto.response.ProductResponse;
 import production_system_prototype.dto.request.UpdateProductDTO;
+import production_system_prototype.exception.InvalidResourceStateException;
 import production_system_prototype.exception.ProductNotFoundException;
 import production_system_prototype.model.Product;
 import production_system_prototype.model.enums.LifecycleStatus;
@@ -27,9 +28,9 @@ public class ProductService {
     @Transactional
     public ProductResponse create(CreateProductDTO dto) {
         String code;
-        do{
+        do {
             code = CodeGenerator.generateRandomCode("PDT");
-        } while(productRepository.existsByCode(code));
+        } while (productRepository.existsByCode(code));
 
         Product product = new Product(code, dto);
 
@@ -39,17 +40,19 @@ public class ProductService {
     }
 
     @Transactional
-    public void update(String code, UpdateProductDTO dto){
-        Product product = productRepository.findByCodeAndLifecycleStatus(code, LifecycleStatus.ACTIVE).orElseThrow(
-                        () -> new RuntimeException(String.format(
-                                "Produto de código \"%s\" não encontrado ou com ciclo de vida inativo ou finalizado e sem possibilidade de ser " +
-                                        "atualizado.",
-                                code
-                            )
-                        )
-                );
+    public ProductResponse update(String code, UpdateProductDTO dto) {
+        Product product = productRepository.findByCode(code).orElseThrow(
+                () -> new ProductNotFoundException("Product", "código", code)
+        );
+
+        LifecycleStatus productLifecycleStatus = product.getLifecycleStatus();
+        if (!productLifecycleStatus.isActive()) {
+            throw new InvalidResourceStateException("Apenas produtos com ciclo de vida ativo podem ser atualizados.");
+        }
 
         product.update(dto);
+
+        return ProductResponse.fromEntity(product);
     }
 
     @Transactional
@@ -84,11 +87,11 @@ public class ProductService {
     }
 
     public List<ProductResponse> getProductsByStatus(List<LifecycleStatus> productsStatus) {
-        List<ProductResponse> productResponses =new ArrayList<>();
+        List<ProductResponse> productResponses = new ArrayList<>();
 
         List<Product> foundProducts = productRepository.findAllByLifecycleStatusIn(productsStatus);
 
-        for(Product product : foundProducts){
+        for (Product product : foundProducts) {
             productResponses.add(ProductResponse.fromEntity(product));
         }
 

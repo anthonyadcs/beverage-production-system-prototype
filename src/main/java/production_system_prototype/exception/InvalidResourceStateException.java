@@ -1,7 +1,7 @@
 package production_system_prototype.exception;
 
-public class InvalidStateException extends RuntimeException {
-    public InvalidStateException(String message) {
+public class InvalidResourceStateException extends RuntimeException {
+    public InvalidResourceStateException(String message) {
         super(message);
     }
 }
