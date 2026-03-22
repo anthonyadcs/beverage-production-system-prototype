@@ -57,14 +57,13 @@ public class ProductService {
 
     @Transactional
     public void delete(String code){
-        Product product = productRepository.findByCodeAndLifecycleStatus(code, LifecycleStatus.ACTIVE).orElseThrow(
-                () -> new RuntimeException(String.format("Produto de código \"%s\" não encontrado ou com ciclo de vida inativo ou finalizado.", code))
+        Product product = productRepository.findByCode(code).orElseThrow(
+                () -> new ProductNotFoundException("Product", "código", code)
         );
 
-        if(productionOrderRepository.existsByProduct(product)){
-            throw new RuntimeException(
-                    "Produto de código \"%s\" possui ordens de produção associados à ele e não pode ser removido para preservar histórico do sistema."
-            );
+        LifecycleStatus productLifecycleStatus = product.getLifecycleStatus();
+        if (productLifecycleStatus == LifecycleStatus.DISCONTINUED) {
+            throw new InvalidResourceStateException(String.format("Produto de código \"%s\" já foi descontinuado.", code));
         }
 
         product.delete();

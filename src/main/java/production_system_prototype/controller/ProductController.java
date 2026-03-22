@@ -44,4 +44,11 @@ public class ProductController {
         return ResponseEntity.ok(productService.update(code, updateProductDTO));
     }
 
+    @DeleteMapping("/{code}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable String code){
+        productService.delete(code);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
